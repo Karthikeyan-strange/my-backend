@@ -1,0 +1,76 @@
+- service: Auth Service
+  type: API
+  dependencies: []
+  consumers:
+    - Customer Portal
+    - Admin Console
+
+- service: Payment Service
+  type: API
+  dependencies:
+    - Auth Service
+    - Payment Gateway
+  consumers:
+    - Order Service
+
+- service: Customer Service
+  type: API
+  dependencies:
+    - Auth Service
+    - Customer DB
+  consumers:
+    - Customer Portal
+    - Cart Service
+    - Order Service
+
+- service: Order Service
+  type: API
+  dependencies:
+    - Customer Service
+    - Inventory Service
+    - Pricing Service
+    - Payment Service
+  consumers:
+    - Customer Portal
+    - Invoice Service
+
+- service: Product Catalog Service
+  type: API
+  dependencies:
+    - Product DB
+  consumers:
+    - Customer Portal
+    - Pricing Service
+    - Inventory Service
+
+- service: Inventory Service
+  type: API
+  dependencies:
+    - Product Catalog Service
+    - Product DB
+  consumers:
+    - Cart Service
+    - Order Service
+
+- service: Pricing Service
+  type: API
+  dependencies:
+    - Product Catalog Service
+  consumers:
+    - Cart Service
+    - Order Service
+
+- service: Cart Service
+  type: API
+  dependencies:
+    - Customer Service
+    - Inventory Service
+    - Pricing Service
+  consumers:
+    - Customer Portal
+
+- service: Invoice Service
+  type: API
+  dependencies:
+    - Order Service
+  consumers: []
