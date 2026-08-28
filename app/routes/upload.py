@@ -57,6 +57,14 @@ async def upload_dependency_file(file: UploadFile = File(...)):
     # Ensure settings directory exists
     settings.create_directories()
     
+    # Clear existing YAML files in the directory to prevent graph overlaps
+    for existing_file in settings.DATA_DIR.glob("*"):
+        if existing_file.is_file() and existing_file.suffix in (".yaml", ".yml"):
+            try:
+                existing_file.unlink()
+            except Exception:
+                pass
+    
     # Save the file. If it is a list of components, save with uploaded filename.
     # Otherwise, save named after the component itself for normalization.
     if isinstance(parsed_content, list):
@@ -87,4 +95,23 @@ async def upload_dependency_file(file: UploadFile = File(...)):
         "filename": saved_name,
         "total_components": loaded_count,
         "errors": errors
+    }
+
+@router.post("/reset")
+def reset_dependencies():
+    """Clear all saved configuration files and reset the graph state to empty."""
+    # Wipe the existing directory contents
+    for file_path in settings.DATA_DIR.glob("*"):
+        if file_path.is_file() and file_path.suffix in (".yaml", ".yml"):
+            try:
+                file_path.unlink()
+            except Exception:
+                pass
+                
+    # Clear the in-memory graph
+    graph_manager.clear()
+    return {
+        "message": "Workspace cleared successfully. The graph is now empty.",
+        "loaded_components_count": 0,
+        "validation_errors": {}
     }

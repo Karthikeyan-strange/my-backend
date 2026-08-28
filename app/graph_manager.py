@@ -38,6 +38,21 @@ class GraphManager:
             return "service"
         return "unknown"
 
+    def _normalize_type(self, raw_type: str) -> str:
+        """Normalize component types to standard lowercase categories."""
+        if not raw_type:
+            return "unknown"
+        t = raw_type.lower().strip()
+        if t in ("api", "service"):
+            return "service"
+        elif t in ("database", "db", "sql", "postgres", "mysql"):
+            return "database"
+        elif t in ("application", "app", "ui", "console", "portal", "dashboard"):
+            return "application"
+        elif t in ("external", "external_system", "third_party"):
+            return "external_system"
+        return t
+
     def _parse_and_normalize(self, content: Any, source_name: str) -> List[ComponentYAML]:
         """
         Parses content that can be:
@@ -60,10 +75,8 @@ class GraphManager:
         if "service" in content:
             new_comp = NewComponentYAML.model_validate(content)
             
-            # Map 'API' type to 'service'
-            comp_type = new_comp.type
-            if comp_type.lower() == "api":
-                comp_type = "service"
+            # Normalize type to standard categories
+            comp_type = self._normalize_type(new_comp.type)
 
             # Convert string dependencies to DependencyItem
             deps = []
@@ -102,6 +115,7 @@ class GraphManager:
         # Old Format detection (name identifier)
         elif "name" in content:
             comp = ComponentYAML.model_validate(content)
+            comp.type = self._normalize_type(comp.type)
             return [comp]
 
         else:
