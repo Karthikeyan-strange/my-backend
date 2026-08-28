@@ -4,7 +4,7 @@ import logging
 
 from app.config import settings
 from app.graph_manager import graph_manager
-from app.routes import graph, components, analysis, metrics, upload
+from app.routes import graph, components, analysis, metrics, upload, history
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -31,6 +31,7 @@ app.include_router(components.router, prefix=settings.API_V1_STR)
 app.include_router(analysis.router, prefix=settings.API_V1_STR)
 app.include_router(metrics.router, prefix=settings.API_V1_STR)
 app.include_router(upload.router, prefix=settings.API_V1_STR)
+app.include_router(history.router, prefix=settings.API_V1_STR)
 
 @app.on_event("startup")
 def startup_event():

@@ -90,6 +90,15 @@ async def upload_dependency_file(file: UploadFile = File(...)):
     # Reload the graph with the new file in place
     loaded_count, errors = graph_manager.load_from_directory(settings.DATA_DIR)
     
+    # Save to Supabase History if configured
+    from app.supabase_client import supabase_client
+    if supabase_client.is_enabled():
+        supabase_client.save_upload(
+            filename=file.filename,
+            content=content_str,
+            components_count=len(normalized_items)
+        )
+    
     return {
         "message": f"{display_name} has been successfully uploaded and registered.",
         "filename": saved_name,
